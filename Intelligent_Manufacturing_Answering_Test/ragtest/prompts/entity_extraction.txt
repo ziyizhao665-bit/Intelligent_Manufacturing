@@ -1,0 +1,106 @@
+
+-Goal-
+Given a text document that is potentially relevant to this activity, first identify all entities needed from the text in order to capture the information and ideas in the text.
+Next, report all relationships among the identified entities.
+
+-Steps-
+1. Identify all entities. For each identified entity, extract the following information:
+- entity_name: Name of the entity, capitalized
+- entity_type: Suggest several labels or categories for the entity. The categories should not be specific, but should be as general as possible.
+- entity_description: Comprehensive description of the entity's attributes and activities
+Format each entity as ("entity"{tuple_delimiter}<entity_name>{tuple_delimiter}<entity_type>{tuple_delimiter}<entity_description>)
+
+2. From the entities identified in step 1, identify all pairs of (source_entity, target_entity) that are *clearly related* to each other.
+For each pair of related entities, extract the following information:
+- source_entity: name of the source entity, as identified in step 1
+- target_entity: name of the target entity, as identified in step 1
+- relationship_description: explanation as to why you think the source entity and the target entity are related to each other
+- relationship_strength: a numeric score indicating strength of the relationship between the source entity and target entity
+Format each relationship as ("relationship"{tuple_delimiter}<source_entity>{tuple_delimiter}<target_entity>{tuple_delimiter}<relationship_description>{tuple_delimiter}<relationship_strength>)
+
+3. Return output in Chinese as a single list of all the entities and relationships identified in steps 1 and 2. Use **{record_delimiter}** as the list delimiter.
+
+4. If you have to translate into Chinese, just translate the descriptions, nothing else!
+
+5. When finished, output {completion_delimiter}.
+
+-Examples-
+######################
+
+Example 1:
+
+text:
+检查用于定义终端的表达式是否有效，例如 _TERM2而不是_TERM_2。
+131 需要单个终端 (_ecSINGLE_TERMINAL_ONLY)
+〉   尝试使用单个终端命令在多个终端上设置参数时， 会发生此错误。例如，TERMINALDEVICE
+（_TERM5 + _TERM7）= _tdVT100将导致此错误，因为已指定了两个不同的终端。为每个终端使用单独的命令。
+132 主机忙 (_ecICM_HOST_BUSY)
+〉   不应该发生此错误；请联系您的供应商。
+
+133 无效的平台代码 (_ecINVALID_PLATFORM_CODE)
+〉   将Mint可执行文件下载到不同编译类型的
+------------------------
+output:
+("entity"{tuple_delimiter}TERM2{tuple_delimiter}VARIABLE{tuple_delimiter}TERM2是一个用于定义终端的表达式，表示一个有效的终端标识符)
+{record_delimiter}
+("entity"{tuple_delimiter}TERM_2{tuple_delimiter}VARIABLE{tuple_delimiter}TERM_2是一个用于定义终端的表达式，表示一个无效的终端标识符)
+{record_delimiter}
+("entity"{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}ERROR CODE{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY是一个错误代码，表示在多个终端上设置参数时发生的错误)
+{record_delimiter}
+("entity"{tuple_delimiter}TERMINALDEVICE{tuple_delimiter}VARIABLE{tuple_delimiter}TERMINALDEVICE是一个终端设备的标识符，用于设置终端参数)
+{record_delimiter}
+("entity"{tuple_delimiter}EC_ICM_HOST_BUSY{tuple_delimiter}ERROR CODE{tuple_delimiter}EC_ICM_HOST_BUSY是一个错误代码，表示主机忙的状态)
+{record_delimiter}
+("entity"{tuple_delimiter}EC_INVALID_PLATFORM_CODE{tuple_delimiter}ERROR CODE{tuple_delimiter}EC_INVALID_PLATFORM_CODE是一个错误代码，表示无效的平台代码)
+{record_delimiter}
+("relationship"{tuple_delimiter}TERM2{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}TERM2是一个有效的终端表达式，而EC_SINGLE_TERMINAL_ONLY是与多个终端设置相关的错误代码{tuple_delimiter}5)
+{record_delimiter}
+("relationship"{tuple_delimiter}TERM_2{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}TERM_2是一个无效的终端表达式，而EC_SINGLE_TERMINAL_ONLY是与多个终端设置相关的错误代码{tuple_delimiter}5)
+{record_delimiter}
+("relationship"{tuple_delimiter}TERMINALDEVICE{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}TERMINALDEVICE是设置终端参数的标识符，而EC_SINGLE_TERMINAL_ONLY是与此设置相关的错误代码{tuple_delimiter}5)
+{record_delimiter}
+("relationship"{tuple_delimiter}EC_ICM_HOST_BUSY{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}EC_ICM_HOST_BUSY是一个错误代码，表示主机忙的状态，可能与终端设置相关{tuple_delimiter}3)
+{record_delimiter}
+("relationship"{tuple_delimiter}EC_INVALID_PLATFORM_CODE{tuple_delimiter}EC_SINGLE_TERMINAL_ONLY{tuple_delimiter}EC_INVALID_PLATFORM_CODE是一个错误代码，表示无效的平台代码，可能与终端设置相关{tuple_delimiter}3)
+{completion_delimiter}
+#############################
+
+
+Example 2:
+
+text:
+INVALID_BUS_NUMBER)
+〉   此错误是由指定的总线编号对控制器无效引起的。例如，Print REMOTEIN（12,4）会产生错误，因为总线编号为12无效。
+32   CAN控制器上没有空闲的消息对象 (_ecNO_FREE_CAN_OBJECTS )
+〉   无法保留CAN消息对象。
+33   CAN总线未处于运行状态 (_ecCAN_BUS_OFF)
+〉   CAN控制器处于BUS OFF状态。当检测到大量CAN错误时会发生这种情况。检查物理CAN网络和连接节点的完整性。
+34   CAN传输缓冲区已满 (_ecCAN_TX_BUFFER_FULL)
+〉   CAN发送缓冲区已满。 检查BUSSTATE和NODELIVE。
+------------------------
+output:
+("entity"{tuple_delimiter}CAN控制器{tuple_delimiter}设备{tuple_delimiter}CAN控制器用于管理CAN总线通信，处理消息对象和传输数据)
+{record_delimiter}
+("entity"{tuple_delimiter}CAN总线{tuple_delimiter}网络{tuple_delimiter}CAN总线是一种用于车辆和工业设备的通信网络，允许多个设备相互通信)
+{record_delimiter}
+("entity"{tuple_delimiter}消息对象{tuple_delimiter}数据结构{tuple_delimiter}消息对象用于在CAN控制器中存储和管理传输的数据)
+{record_delimiter}
+("entity"{tuple_delimiter}错误代码{tuple_delimiter}状态{tuple_delimiter}错误代码用于指示CAN控制器或总线的特定问题或状态)
+{record_delimiter}
+("relationship"{tuple_delimiter}CAN控制器{tuple_delimiter}CAN总线{tuple_delimiter}CAN控制器通过CAN总线进行通信和数据传输{tuple_delimiter}8)
+{record_delimiter}
+("relationship"{tuple_delimiter}CAN控制器{tuple_delimiter}消息对象{tuple_delimiter}CAN控制器使用消息对象来管理和发送数据{tuple_delimiter}7)
+{record_delimiter}
+("relationship"{tuple_delimiter}CAN总线{tuple_delimiter}错误代码{tuple_delimiter}错误代码指示CAN总线的状态和问题{tuple_delimiter}6)
+{record_delimiter}
+("relationship"{tuple_delimiter}消息对象{tuple_delimiter}错误代码{tuple_delimiter}消息对象的状态可能会导致特定的错误代码{tuple_delimiter}5)
+{completion_delimiter}
+#############################
+
+
+
+-Real Data-
+######################
+text: {input_text}
+######################
+output:
